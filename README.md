@@ -18,6 +18,8 @@ This repository is a separate derivative of [bone-machine's A52s kernel](https:/
 
 Build on a Linux host with the packages below installed. On x86_64, the script downloads the pinned Clang toolchain into the ignored local `toolchain/` directory. On ARM64 hosts, install the system LLVM 19 packages shown below; the script links those tools locally. It does not install tools system-wide.
 
+The first experimental prebuilt ZIP is published as the [v1.0.0-test1 prerelease](https://github.com/ZineFather/zine-kernel-a52s/releases/tag/v1.0.0-test1). Verify it against the repository's `SHA256SUMS.txt` before flashing.
+
 1. Obtain `boot.img` and `vendor_boot.img` from the exact ZineROM One UI 7 / Android 15 package you intend to test. Do not use boot images from stock, One UI 8, another device, or another ROM build.
 2. Place those two files in `local-rom-images/zinerom-oneui7/`. This directory is intentionally ignored by Git and must not be committed.
 3. Run:
