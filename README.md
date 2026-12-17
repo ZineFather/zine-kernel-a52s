@@ -11,6 +11,7 @@ This repository is a separate derivative of [bone-machine's A52s kernel](https:/
 - Kernel release suffix is `-Zine-Kernel-v1`, so the kernel version is visibly branded in Android's kernel-version information.
 - The TWRP build path is restricted to ZineROM One UI 7; it refuses to build on an unrelated branch.
 - The flashable ZIP builder requires `boot.img` and `vendor_boot.img` supplied from the exact ZineROM One UI 7 build being tested. It does not fall back to upstream's bundled images from another ROM release.
+- A missing upstream-compatible seccomp filter-counter field was added so the source's existing seccomp code compiles consistently.
 - No CPU frequency bins or voltage tables have been added beyond the SoC/kernel's supported tables. A 4 GHz overclock is not provided or promised; selecting frequencies through a root-capable manager can only select values the kernel actually exposes.
 
 ## Build a TWRP ZIP
