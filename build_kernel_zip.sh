@@ -147,25 +147,15 @@ case "$CURRENT_BRANCH" in
         ;;
 esac
 
-# Detect root solution version from submodule tags.
-#
-# The requested behavior is equivalent to:
-#   cd KernelSU
-#   git tag -l
-#
-# and using the latest tag listed by git as the displayed version.
+# Detect the exact checked-out root-solution tag from its submodule.
 if [[ "$ROOT_SOLUTION" != "none" ]]; then
+    git -C "${KERNEL_ROOT}" submodule update --init --recursive \
+        || die "Failed to initialize root-solution submodules"
     [[ -d "$ROOT_SUBMODULE_DIR" ]] \
         || die "${ROOT_SOLUTION} submodule directory not found: ${ROOT_SUBMODULE_DIR}"
 
-    mapfile -t ROOT_TAGS < <(git -C "$ROOT_SUBMODULE_DIR" tag -l)
-
-    if (( ${#ROOT_TAGS[@]} == 0 )); then
-        ROOT_VERSION="unknown"
-        warn "No tags found in ${ROOT_SOLUTION} submodule"
-    else
-        ROOT_VERSION="${ROOT_TAGS[$((${#ROOT_TAGS[@]} - 1))]}"
-    fi
+    ROOT_VERSION="$(git -C "$ROOT_SUBMODULE_DIR" describe --exact-match --tags HEAD 2>/dev/null \
+        || git -C "$ROOT_SUBMODULE_DIR" rev-parse --short HEAD)"
 
     ROOT_DISPLAY="${ROOT_SOLUTION} ${ROOT_VERSION}"
 

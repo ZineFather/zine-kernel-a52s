@@ -155,9 +155,7 @@ arch/*/configs/vendor/*_defconfig
 # vendor device tree directories
 arch/arm/boot/dts/vendor
 
-# KernelSU-Next
-/drivers/kernelsu/
-/KernelSU-Next/
+# KernelSU Next is tracked via a submodule and drivers/kernelsu symlink on KSU builds.
 
 # Downloaded tools and generated files under toolchain; keep the TWRP installer template tracked
 /toolchain/clang/
