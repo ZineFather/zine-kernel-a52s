@@ -191,7 +191,7 @@ fi
 [[ -f "${KERNEL_ROOT}/Makefile" && -f "${KERNEL_ROOT}/Kconfig" ]] \
     || die "Run this script from a valid kernel source root"
 
-for cmd in curl unzip zip cpio find sed git uname tar grep nproc cp chmod depmod python3; do
+for cmd in curl unzip zip cpio find sed git uname tar grep nproc cp chmod depmod python3 sha256sum; do
     command -v "$cmd" &>/dev/null || die "Required command not found: $cmd"
 done
 
@@ -649,6 +649,9 @@ cd "${KERNEL_ROOT}"
 rm -rf "$TMP_ZIP_STAGING"
 TMP_ZIP_STAGING=""
 success "Flashable zip created: ${KERNEL_ROOT}/${ZIP_NAME}"
+
+sha256sum "${ZIP_NAME}" > "${ZIP_NAME}.sha256"
+success "ZIP SHA-256 recorded: ${KERNEL_ROOT}/${ZIP_NAME}.sha256"
 
 # ─── Done ────────────────────────────────────────────────────────────────────
 echo ""

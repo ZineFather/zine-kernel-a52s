@@ -10,6 +10,7 @@
 # Normal rules (sorted alphabetically)
 #
 .*
+!.github/
 *.a
 *.asn1.[ch]
 *.bin
@@ -149,6 +150,7 @@ x509.genkey
 
 # generated defconfigs
 arch/*/configs/vendor/*_defconfig
+!arch/arm64/configs/vendor/a52sxq_kor_single_defconfig
 
 # vendor device tree directories
 arch/arm/boot/dts/vendor

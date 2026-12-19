@@ -1,0 +1,82 @@
+name: Zine A52s kernel build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kernel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    env:
+      BUILD_JOBS: 2
+      KBUILD_BUILD_USER: Zine
+      KBUILD_BUILD_HOST: zinerom
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential binutils-aarch64-linux-gnu \
+            cpio flex gcc-aarch64-linux-gnu libelf-dev libncurses-dev \
+            libssl-dev lld python3 python3-dev rsync
+
+      - name: Install Android Clang r530567
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p toolchain/clang
+          curl --fail --location --retry 3 \
+            'https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r530567.tar.gz' \
+            | tar -xz -C toolchain/clang
+          echo "$GITHUB_WORKSPACE/toolchain/clang/bin" >> "$GITHUB_PATH"
+          clang --version
+          ld.lld --version
+
+      - name: Configure and build kernel plus DT outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          {
+            set -x
+            make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 \
+              CROSS_COMPILE=aarch64-linux-gnu- \
+              vendor/a52sxq_kor_single_defconfig
+            make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 \
+              CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+            make -j"$BUILD_JOBS" O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 \
+              CROSS_COMPILE=aarch64-linux-gnu- \
+              KBUILD_BUILD_USER="$KBUILD_BUILD_USER" \
+              KBUILD_BUILD_HOST="$KBUILD_BUILD_HOST" \
+              CONFIG_SECTION_MISMATCH_WARN_ONLY=y
+          } 2>&1 | tee artifacts/build.log
+          cp out/arch/arm64/boot/Image artifacts/Image
+          cp out/arch/arm64/boot/dtbo.img artifacts/dtbo.img
+          cp out/arch/arm64/boot/dts/vendor/qcom/yupik.dtb artifacts/yupik.dtb
+          cp out/.config artifacts/kernel.config
+          cp out/System.map artifacts/System.map
+          sha256sum artifacts/Image artifacts/dtbo.img artifacts/yupik.dtb \
+            artifacts/kernel.config > artifacts/SHA256SUMS.txt
+
+      - name: Upload build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zine-a52s-kernel-${{ github.sha }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14

@@ -12,13 +12,14 @@ This repository is a separate derivative of [bone-machine's A52s kernel](https:/
 - The TWRP build path is restricted to ZineROM One UI 7; it refuses to build on an unrelated branch.
 - The flashable ZIP builder requires `boot.img` and `vendor_boot.img` supplied from the exact ZineROM One UI 7 build being tested. It does not fall back to upstream's bundled images from another ROM release.
 - A missing upstream-compatible seccomp filter-counter field was added so the source's existing seccomp code compiles consistently.
-- No CPU frequency bins or voltage tables have been added beyond the SoC/kernel's supported tables. A 4 GHz overclock is not provided or promised; selecting frequencies through a root-capable manager can only select values the kernel actually exposes.
+- No CPU frequency bins, voltage tables, or PLL settings have been added. Qualcomm specifies the Snapdragon 778G Kryo 670 CPU at up to 2.4 GHz. The A52s Yupik CPUFreq driver reads operating points from EPSS hardware LUTs; a software label cannot create a new hardware frequency. See [FREQUENCY_FEASIBILITY.md](FREQUENCY_FEASIBILITY.md) for source evidence and verification steps.
+- The defconfig already selects the `performance` governor by default. Qualcomm thermal/DCVS limits, TSENS monitoring, and CPU cooling remain enabled and may reduce the requested frequency.
 
 ## Build a TWRP ZIP
 
 Build on a Linux host with the packages below installed. On x86_64, the script downloads the pinned Clang toolchain into the ignored local `toolchain/` directory. On ARM64 hosts, install the system LLVM 19 packages shown below; the script links those tools locally. It does not install tools system-wide.
 
-The first experimental prebuilt ZIP is published as the [v1.0.0-test1 prerelease](https://github.com/ZineFather/zine-kernel-a52s/releases/tag/v1.0.0-test1). Verify it against the repository's `SHA256SUMS.txt` before flashing.
+The first experimental prebuilt ZIP is published as the [v1.0.0-test1 prerelease](https://github.com/ZineFather/zine-kernel-a52s/releases/tag/v1.0.0-test1). Verify that released asset against the repository's `SHA256SUMS.txt`. Each locally built ZIP gets its own `<zip-name>.sha256` sidecar; use that sidecar to verify local builds rather than the prerelease manifest.
 
 1. Obtain `boot.img` and `vendor_boot.img` from the exact ZineROM One UI 7 / Android 15 package you intend to test. Do not use boot images from stock, One UI 8, another device, or another ROM build.
 2. Place those two files in `local-rom-images/zinerom-oneui7/`. This directory is intentionally ignored by Git and must not be committed.
@@ -28,7 +29,7 @@ The first experimental prebuilt ZIP is published as the [v1.0.0-test1 prerelease
    ./build_kernel_zip.sh
    ```
 
-4. The resulting ZIP is written to the repository root. It contains new `boot.img`, kernel-built `dtbo.img`, and repacked `vendor_boot.img`.
+4. The resulting ZIP is written to the repository root. It contains new `boot.img`, kernel-built `dtbo.img`, and repacked `vendor_boot.img`. The builder also writes a checksum sidecar next to the ZIP.
 
 Debian/Ubuntu build dependencies:
 
