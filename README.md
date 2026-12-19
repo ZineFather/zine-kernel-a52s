@@ -13,7 +13,8 @@ This repository is a separate derivative of [bone-machine's A52s kernel](https:/
 - The flashable ZIP builder requires `boot.img` and `vendor_boot.img` supplied from the exact ZineROM One UI 7 build being tested. It does not fall back to upstream's bundled images from another ROM release.
 - A missing upstream-compatible seccomp filter-counter field was added so the source's existing seccomp code compiles consistently.
 - No CPU frequency bins, voltage tables, or PLL settings have been added. Qualcomm specifies the Snapdragon 778G Kryo 670 CPU at up to 2.4 GHz. The A52s Yupik CPUFreq driver reads operating points from EPSS hardware LUTs; a software label cannot create a new hardware frequency. See [FREQUENCY_FEASIBILITY.md](FREQUENCY_FEASIBILITY.md) for source evidence and verification steps.
-- The defconfig already selects the `performance` governor by default. Qualcomm thermal/DCVS limits, TSENS monitoring, and CPU cooling remain enabled and may reduce the requested frequency.
+- The daily-use tuning iteration changes the default CPUFreq governor from `performance` to scheduler-driven `schedutil`. WALT, uclamp, the stock EPSS frequency table, GPU policy, touch boost, zRAM setup, I/O scheduler availability, and all thermal protections are otherwise unchanged. See [PERFORMANCE_AUDIT.md](PERFORMANCE_AUDIT.md) for the audit and device test protocol.
+- A ROM power service may override the kernel's default governor after boot. No physical SM-A528B comparison has been run, so no measured responsiveness, frame-time, app-launch, thermal, or battery gain is claimed.
 
 ## Build a TWRP ZIP
 
