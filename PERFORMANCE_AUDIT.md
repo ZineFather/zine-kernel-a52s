@@ -75,7 +75,7 @@ The first full compile found that the upstream KSU ARM64 memory-patching code co
 
 The resulting TWRP ZIP is `Zine_2026-12-19_One-UI_KernelSU_Next-v3.4.0-legacy_a52sxq.zip`. SHA-256 verification and `unzip -t` passed. It contains `boot.img`, `dtbo.img`, and `vendor_boot.img`. The built and packaged module filename sets match exactly at 84 modules. The output log reports KernelSU Manager signature size `0x3e6` and hash `79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7`.[10]
 
-GitHub Actions run [50528421385](https://github.com/ZineFather/zine-kernel-a52s/actions/runs/50528421385) failed before any job steps ran and provided no job log. The local build succeeded independently. No physical-device boot, Manager signature recognition, root grant, animation benchmark, or thermal/performance measurement has been performed. The ZIP's input boot images are not confirmed to match the exact ROM build currently installed on the user's phone.
+GitHub Actions run [50554104454](https://github.com/ZineFather/zine-kernel-a52s/actions/runs/50554104454) also failed before any job steps ran; the job details show zero steps and no runner name, and no job log was available. Earlier run [50528421385](https://github.com/ZineFather/zine-kernel-a52s/actions/runs/50528421385) likewise failed before its steps. Thus CI did not compile or package this branch; the successful compile and ZIP checks above were performed locally. No physical-device boot, Manager signature recognition, root grant, animation benchmark, or thermal/performance measurement has been performed. The ZIP's input boot images are not confirmed to match the exact ROM build currently installed on the user's phone.
 
 ## References
 
