@@ -13,8 +13,14 @@ This repository is a separate derivative of [bone-machine's A52s kernel](https:/
 - The flashable ZIP builder requires `boot.img` and `vendor_boot.img` supplied from the exact ZineROM One UI 7 build being tested. It does not fall back to upstream's bundled images from another ROM release.
 - A missing upstream-compatible seccomp filter-counter field was added so the source's existing seccomp code compiles consistently.
 - No CPU frequency bins, voltage tables, or PLL settings have been added. Qualcomm specifies the Snapdragon 778G Kryo 670 CPU at up to 2.4 GHz. The A52s Yupik CPUFreq driver reads operating points from EPSS hardware LUTs; a software label cannot create a new hardware frequency. See [FREQUENCY_FEASIBILITY.md](FREQUENCY_FEASIBILITY.md) for source evidence and verification steps.
-- The daily-use tuning iteration changes the default CPUFreq governor from `performance` to scheduler-driven `schedutil`. WALT, uclamp, the stock EPSS frequency table, GPU policy, touch boost, zRAM setup, I/O scheduler availability, and all thermal protections are otherwise unchanged. See [PERFORMANCE_AUDIT.md](PERFORMANCE_AUDIT.md) for the audit and device test protocol.
+- On `main`, the daily-use tuning iteration changes the default CPUFreq governor from `performance` to scheduler-driven `schedutil`. WALT, uclamp, the stock EPSS frequency table, GPU policy, touch boost, zRAM setup, I/O scheduler availability, and all thermal protections are otherwise unchanged. See [PERFORMANCE_AUDIT.md](PERFORMANCE_AUDIT.md) for the audit and device test protocol.
 - A ROM power service may override the kernel's default governor after boot. No physical SM-A528B comparison has been run, so no measured responsiveness, frame-time, app-launch, thermal, or battery gain is claimed.
+
+## Separate experimental peak/KSU Next variant
+
+The `ksu-next-oneui7` branch is a separate experimental build: it selects the `performance` CPUFreq governor as the default and integrates KernelSU Next v3.4.0-legacy as a built-in non-GKI root solution. It does not replace the rootless `main`/`schedutil` build. `performance` requests the highest frequency allowed by the active CPUFreq policy; Android power services or thermal/hardware policy can still change or constrain it. This branch adds no CPU frequency bin, overclock, voltage/PLL change, or thermal-protection bypass. KernelSU itself is for root management and does not raise CPU performance. See [KSU_NEXT_PERFORMANCE_PROFILE.md](KSU_NEXT_PERFORMANCE_PROFILE.md) for integration details, build/verification status, and device test steps.
+
+The package embeds the ROM boot images present in the local build inputs. Match those images to the exact ZineROM release installed on the handset before flashing; the repository's general One UI 7 label alone does not guarantee an exact match.
 
 ## Build a TWRP ZIP
 

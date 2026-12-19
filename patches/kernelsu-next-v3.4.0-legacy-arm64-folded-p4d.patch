@@ -1,0 +1,11 @@
+diff --git a/kernel/hook/patch_memory.c b/kernel/hook/patch_memory.c
+--- a/kernel/hook/patch_memory.c
++++ b/kernel/hook/patch_memory.c
+@@ -64,6 +64,6 @@ unsigned long phys_from_virt(unsigned long addr, int *err)
+     pr_debug("p4d of 0x%lx p=0x%lx v=0x%lx", addr, (uintptr_t)p4d,
+              (uintptr_t)p4d_val(*p4d));
+-#if defined(p4d_leaf)
++#if defined(p4d_leaf) && CONFIG_PGTABLE_LEVELS > 4
+     if (p4d_leaf(*p4d)) {
+         pr_debug("Address 0x%lx maps to a P4D-level huge page\n", addr);
+         return __p4d_to_phys(*p4d) + ((addr & ~P4D_MASK));

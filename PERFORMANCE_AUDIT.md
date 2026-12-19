@@ -2,6 +2,8 @@
 
 The first daily-use tuning build changes the kernel's default CPUFreq governor from `performance` to `schedutil`. The target already includes WALT scheduling, utilization clamping, CPUFreq `schedutil`, Samsung input boost, Adreno devfreq/KGSL, zRAM, LRU generation, PSI, and several storage schedulers. No physical SM-A528B comparison has been run, so no responsiveness, frame-time, app-launch, thermal, or battery improvement is claimed.
 
+This audit's build and test results describe the rootless `main`/`schedutil` variant. The separate `ksu-next-oneui7` branch selects `performance` by default and includes KernelSU Next; its profile and build checks are recorded in [KSU_NEXT_PERFORMANCE_PROFILE.md](KSU_NEXT_PERFORMANCE_PROFILE.md).
+
 ## Change in this build
 
 The active `a52sxq_kor_single_defconfig` now selects `CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y` and unsets the `performance` default. The `performance` governor remains compiled and available. Qualcomm's EPSS hardware frequency tables, CPU voltage settings, and maximum operating points are untouched.
@@ -65,6 +67,16 @@ Save benchmark outputs in separate `results/original/` and `results/zine-schedut
 
 For recovery, restore the exact original `boot.img`, `dtbo.img`, and `vendor_boot.img` from the tested ROM build. This audit does not claim a boot test or any measured performance gain.
 
+## Separate peak/KSU Next branch
+
+The `ksu-next-oneui7` branch leaves `main` unchanged. Its resolved configuration selects `CONFIG_CPU_FREQ_DEFAULT_GOV_PERFORMANCE=y`, built-in `CONFIG_KSU=y`, and `CONFIG_KSU_SYSCALL_TABLE_HOOK=y`. It leaves the schedutil default and KSU kprobes hook disabled. KernelSU Next is pinned to `v3.4.0-legacy`. The performance governor requests the highest frequency allowed by the active policy; the branch adds no operating point, overclock, voltage/PLL change, or thermal bypass.[1] [8] [9]
+
+The first full compile found that the upstream KSU ARM64 memory-patching code compiled a P4D-leaf branch unsupported by this three-level page-table configuration. A small versioned compatibility patch is applied by the builder. The failing KSU object then compiled, and the full kernel and package build completed as `5.4.289-Zine-Kernel-v1`.
+
+The resulting TWRP ZIP is `Zine_2026-12-19_One-UI_KernelSU_Next-v3.4.0-legacy_a52sxq.zip`. SHA-256 verification and `unzip -t` passed. It contains `boot.img`, `dtbo.img`, and `vendor_boot.img`. The built and packaged module filename sets match exactly at 84 modules. The output log reports KernelSU Manager signature size `0x3e6` and hash `79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7`.[10]
+
+GitHub Actions run [50528421385](https://github.com/ZineFather/zine-kernel-a52s/actions/runs/50528421385) failed before any job steps ran and provided no job log. The local build succeeded independently. No physical-device boot, Manager signature recognition, root grant, animation benchmark, or thermal/performance measurement has been performed. The ZIP's input boot images are not confirmed to match the exact ROM build currently installed on the user's phone.
+
 ## References
 
 [1]: https://www.kernel.org/doc/html/v4.14/admin-guide/pm/cpufreq.html "CPU Performance Scaling"
@@ -74,3 +86,6 @@ For recovery, restore the exact original `boot.img`, `dtbo.img`, and `vendor_boo
 [5]: https://perfetto.dev/docs/data-sources/frametimeline "Android jank detection with FrameTimeline"
 [6]: https://developer.android.com/topic/performance/power/setup-battery-historian "Profile battery usage with Batterystats and Battery Historian"
 [7]: https://github.com/bone-machine/android_kernel_samsung_sm7325_a52s_5g/blob/44226ac1ba29facb2a2056de53be9144b5bf0647/arch/arm64/boot/dts/vendor/qcom/yupik-gpu.dtsi "Yupik GPU device-tree power levels"
+[8]: https://kernelsu-next.github.io/webpage/pages/how-to-integrate-for-non-gki.html "KernelSU Next non-GKI integration guide"
+[9]: https://github.com/KernelSU-Next/KernelSU-Next/blob/v3.4.0-legacy/kernel/Kconfig "KernelSU Next legacy hook options"
+[10]: https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/8af3d4fec33be32fa5d3f8dae4f380fac45bf2cd/kernel/Kbuild "Pinned KernelSU Next Kbuild defaults"

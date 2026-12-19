@@ -254,6 +254,23 @@ info "Updating git submodules..."
 git -C "${KERNEL_ROOT}" submodule update --init --recursive
 success "Submodules up to date"
 
+# KernelSU Next's ARM64 P4D-leaf branch references __p4d_to_phys(), which this
+# three-level A52s page-table configuration does not provide. Apply the pinned
+# compatibility patch once; it remains outside the upstream submodule commit.
+if [[ "$ROOT_SOLUTION" == "KernelSU-Next" ]]; then
+    KSU_COMPAT_PATCH="${KERNEL_ROOT}/patches/kernelsu-next-v3.4.0-legacy-arm64-folded-p4d.patch"
+    [[ -f "$KSU_COMPAT_PATCH" ]] || die "KernelSU compatibility patch not found: ${KSU_COMPAT_PATCH}"
+    if git -C "$ROOT_SUBMODULE_DIR" apply --reverse --check "$KSU_COMPAT_PATCH" >/dev/null 2>&1; then
+        success "KernelSU ARM64 folded-P4D patch already applied"
+    else
+        git -C "$ROOT_SUBMODULE_DIR" apply --check "$KSU_COMPAT_PATCH" \
+            || die "KernelSU source no longer matches the folded-P4D compatibility patch"
+        git -C "$ROOT_SUBMODULE_DIR" apply "$KSU_COMPAT_PATCH" \
+            || die "Failed to apply the KernelSU ARM64 folded-P4D compatibility patch"
+        success "KernelSU ARM64 folded-P4D compatibility patch applied"
+    fi
+fi
+
 # ─── Step 2: Clang toolchain ──────────────────────────────────────────────────
 if [[ -x "${CLANG_DIR}/bin/clang" ]] &&
    "${CLANG_DIR}/bin/clang" --version >/dev/null 2>&1; then

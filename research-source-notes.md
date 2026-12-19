@@ -82,3 +82,14 @@ Perfetto FrameTimeline compares expected and actual app/system frame timelines a
 Android's Batterystats documentation covers device-side collection and notes Battery Historian is no longer actively maintained: https://developer.android.com/topic/performance/power/setup-battery-historian
 
 These references support measurement-driven tuning; none provides comparative SM-A528B results for this ZineROM build. The sandbox has no connected handset, so the baseline-versus-tuned measurements remain uncollected.
+
+
+## KernelSU Next legacy integration and signature research (2026-12-19)
+
+- Official non-GKI integration guide: https://kernelsu-next.github.io/webpage/pages/how-to-integrate-for-non-gki.html. It states KernelSU Next can be integrated into non-GKI kernels, that device-specific boot images are not supplied, and that in-tree source/config integration is required. The guide recommends kprobes only when they operate reliably.
+- Official upstream repository: https://github.com/KernelSU-Next/KernelSU-Next. The repository documents support for Android kernels from 4.4 through 6.18. The reviewed v3.4.0-legacy source tag resolves to commit `8af3d4fec33be32fa5d3f8dae4f380fac45bf2cd`.
+- The v3.4.0-legacy `kernel/Kconfig` exposes `KSU_SYSCALL_TABLE_HOOK` for ARM64 and describes the kprobes/tracepoint hook as unsuitable below 5.10. For this Linux 5.4 ARM64 target, the isolated branch selects the syscall-table hook rather than the kprobes hook. Runtime hook stability still requires device testing.
+- The v3.4.0-legacy `kernel/Kbuild` embeds default KernelSU Next Manager v2 signature size `0x3e6` and SHA-256 `79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7`. These are source defaults; the installed/repacked Manager APK's signature has not been independently verified.
+- Official issue matching the displayed error: https://github.com/KernelSU-Next/KernelSU-Next/issues/107. It records the exact `v2 signature not found` message and explains that the kernel must be integrated with the matching Manager signature; merely having the Manager app installed is insufficient.
+- Official issue #958: https://github.com/KernelSU-Next/KernelSU-Next/issues/958. A KernelSU Next collaborator stated that the `next`/`dev` v3.0 branch was GKI-only and that non-GKI support was being handled on the `legacy` branch.
+- Official integration source files reviewed: https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/v3.4.0-legacy/kernel/Kconfig and https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/v3.4.0-legacy/kernel/Kbuild. No thermal bypass or frequency-table/voltage modification is part of this integration.
